@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -34,6 +35,8 @@ class User extends Authenticatable
         'username',
         'password',
         'role',
+        'aktif',
+        'last_login_at',
     ];
 
     /**
@@ -55,6 +58,8 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'aktif' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
@@ -77,5 +82,21 @@ class User extends Authenticatable
     public function dashboardRoute(): string
     {
         return $this->isAdmin() ? 'admin.dashboard' : 'dashboard';
+    }
+
+    // Relasi (FK/PK eksplisit — A15)
+    public function pengajuan(): HasMany
+    {
+        return $this->hasMany(PengajuanSurat::class, 'id_user', 'id_user');
+    }
+
+    public function pengaduan(): HasMany
+    {
+        return $this->hasMany(Pengaduan::class, 'id_user', 'id_user');
+    }
+
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user');
     }
 }

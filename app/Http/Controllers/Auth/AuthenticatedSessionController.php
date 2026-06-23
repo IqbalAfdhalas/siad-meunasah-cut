@@ -24,6 +24,9 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate(); // regenerasi session ID saat login (NFR-S7)
 
+        // Catat waktu login terakhir (mockup 3.23 "Terakhir Login").
+        $request->user()->update(['last_login_at' => now()]);
+
         // Redirect sesuai peran (FR-02).
         return redirect()->route($request->user()->dashboardRoute());
     }

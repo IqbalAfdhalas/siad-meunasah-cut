@@ -68,6 +68,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Tolak akun yang dinonaktifkan admin (mockup 3.23).
+        if (! Auth::user()->aktif) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'login' => 'Akun Anda dinonaktifkan. Hubungi admin desa.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

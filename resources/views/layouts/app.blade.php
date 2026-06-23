@@ -17,8 +17,9 @@
         ['label' => 'Pengajuan Masuk', 'icon' => 'inbox', 'url' => '#', 'active' => false],
         ['label' => 'Verifikasi & Deadline', 'icon' => 'check', 'url' => '#', 'active' => false],
         ['label' => 'Arsip Surat', 'icon' => 'archive', 'url' => '#', 'active' => false],
+        ['label' => 'Jenis Surat', 'icon' => 'doc', 'url' => route('admin.jenis-surat.index'), 'active' => request()->routeIs('admin.jenis-surat.*')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
-        ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => '#', 'active' => false],
+        ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => route('admin.pengguna.index'), 'active' => request()->routeIs('admin.pengguna.*')],
     ] : [
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
         ['label' => 'Ajukan Surat', 'icon' => 'doc', 'url' => '#', 'active' => false],
@@ -82,13 +83,15 @@
                         Hari ini: {{ now()->format('d-m-Y') }}
                     </span>
                 @endif
-                <div class="hidden text-right sm:block">
-                    <p class="text-sm font-semibold text-gray-900">{{ $user->nama }}</p>
-                    <p class="text-xs text-gray-500">{{ $isAdmin ? 'Admin' : 'Masyarakat' }}</p>
-                </div>
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
-                    {{ strtoupper($initials) ?: 'U' }}
-                </span>
+                <a href="{{ route('profil.edit') }}" title="Kelola profil" class="flex items-center gap-3 rounded-lg px-1 py-1 transition hover:bg-gray-50">
+                    <span class="hidden text-right sm:block">
+                        <span class="block text-sm font-semibold text-gray-900">{{ $user->nama }}</span>
+                        <span class="block text-xs text-gray-500">{{ $isAdmin ? 'Admin' : 'Masyarakat' }}</span>
+                    </span>
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+                        {{ strtoupper($initials) ?: 'U' }}
+                    </span>
+                </a>
                 <form method="POST" action="{{ route('logout') }}" class="md:hidden">
                     @csrf
                     <button type="submit" class="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Keluar</button>
@@ -100,6 +103,11 @@
             @if (session('status'))
                 <div class="mb-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('status') }}
+                </div>
+            @endif
+            @if (session('error'))
+                <div class="mb-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {{ session('error') }}
                 </div>
             @endif
 

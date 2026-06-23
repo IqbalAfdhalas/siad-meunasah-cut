@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Seeder jenis_surat awal menyusul di Fase 1.
+        // Jenis surat awal (Fase 1).
+        $this->call(JenisSuratSeeder::class);
     }
 }

@@ -22,6 +22,8 @@ return new class extends Migration
             $table->string('username', 50)->nullable()->unique(); // diisi admin; warga login via NIK/email
             $table->string('password', 255);               // hash bcrypt (NFR-S1)
             $table->enum('role', ['masyarakat', 'admin'])->default('masyarakat');
+            $table->boolean('aktif')->default(true);       // status akun (mockup 3.23) — nonaktif tak bisa login
+            $table->timestamp('last_login_at')->nullable(); // "Terakhir Login" (mockup 3.23)
             $table->rememberToken();                       // dukung "remember me" (konvensi Laravel)
             $table->timestamps();
         });

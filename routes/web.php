@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\JenisSuratController;
+use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +32,16 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']) // FR
 
 /*
 |--------------------------------------------------------------------------
+| Rute Bersama (auth, kedua peran)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');   // FR-05
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+});
+
+/*
+|--------------------------------------------------------------------------
 | Rute Masyarakat (auth + role:masyarakat)
 |--------------------------------------------------------------------------
 */
@@ -43,4 +56,10 @@ Route::middleware(['auth', 'role:masyarakat'])->group(function () {
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard'); // FR-17
+
+    Route::resource('jenis-surat', JenisSuratController::class)->except('show'); // FR-24
+
+    Route::resource('pengguna', PenggunaController::class)->except('show');       // FR-28
+    Route::put('pengguna/{pengguna}/reset-password', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset');
+    Route::put('pengguna/{pengguna}/toggle-aktif', [PenggunaController::class, 'toggleAktif'])->name('pengguna.toggle');
 });
