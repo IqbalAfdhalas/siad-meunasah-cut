@@ -1,19 +1,95 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Masyarakat · ' . config('app.name'))
-
-@section('nav')
-    <span class="hidden text-gray-500 sm:inline">Halo, {{ auth()->user()->nama }}</span>
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="rounded-lg bg-gray-100 px-3 py-1.5 text-gray-700 transition hover:bg-gray-200">Keluar</button>
-    </form>
-@endsection
+@section('page-title', 'Dashboard Masyarakat')
+@section('page-subtitle', 'Ringkasan pengajuan surat & arsip administrasi')
 
 @section('content')
-    <h1 class="text-2xl font-bold text-gray-900">Dashboard Masyarakat</h1>
-    <p class="mt-2 max-w-2xl text-gray-600">
-        Ringkasan & navigasi warga akan dilengkapi pada task <em>Shell Dashboard</em> (FR-17):
-        ajukan surat, status pengajuan, informasi desa, pengaduan, dan notifikasi.
-    </p>
+    {{-- CATATAN: data di halaman ini masih DUMMY (contoh tampilan). Diganti query nyata saat modul pengajuan dibuat (Fase 2+). --}}
+
+    {{-- Statistik --}}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <x-stat-card label="Total Pengajuan" value="5" />
+        <x-stat-card label="Menunggu Verifikasi" value="2" />
+        <x-stat-card label="Surat Selesai" value="3" />
+    </div>
+
+    {{-- Layanan Cepat --}}
+    <section class="mt-8">
+        <h2 class="mb-3 font-semibold text-gray-900">Layanan Cepat</h2>
+        <div class="grid gap-4 md:grid-cols-3">
+            @php
+                $layanan = [
+                    ['chip' => 'Ajukan', 'icon' => 'arrow-ur', 'judul' => 'Ajukan Surat', 'desc' => 'Isi formulir, upload berkas, kirim permohonan.', 'aksi' => 'Mulai', 'primary' => true],
+                    ['chip' => 'Status', 'icon' => 'clock', 'judul' => 'Status Pengajuan', 'desc' => 'Lihat progres, deadline, dan catatan perbaikan.', 'aksi' => 'Lihat', 'primary' => false],
+                    ['chip' => 'Unduh', 'icon' => 'download', 'judul' => 'Unduh Surat', 'desc' => 'Unduh surat yang sudah disetujui dalam PDF.', 'aksi' => 'Unduh', 'primary' => false],
+                ];
+            @endphp
+            @foreach ($layanan as $l)
+                <div class="flex flex-col rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <span class="inline-flex w-max items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                        <x-nav-icon :name="$l['icon']" class="h-3.5 w-3.5" />
+                        {{ $l['chip'] }}
+                    </span>
+                    <h3 class="mt-3 font-semibold text-gray-900">{{ $l['judul'] }}</h3>
+                    <p class="mt-1 flex-1 text-sm text-gray-500">{{ $l['desc'] }}</p>
+                    <a href="#" title="Segera (Fase 2)"
+                       class="mt-4 inline-flex w-max rounded-lg px-4 py-2 text-sm font-semibold transition
+                              {{ $l['primary']
+                                  ? 'bg-blue-600 text-white hover:bg-blue-500'
+                                  : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }}">
+                        {{ $l['aksi'] }}
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- Pengajuan Terbaru --}}
+    <section class="mt-8">
+        <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+            <div class="border-b border-gray-100 px-5 py-4">
+                <h2 class="font-semibold text-gray-900">Pengajuan Terbaru</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="text-left text-xs uppercase tracking-wider text-gray-500">
+                        <tr class="border-b border-gray-100">
+                            <th class="px-5 py-3 font-medium">Jenis Surat</th>
+                            <th class="px-5 py-3 font-medium">Tanggal</th>
+                            <th class="px-5 py-3 font-medium">Status</th>
+                            <th class="px-5 py-3 font-medium">Deadline</th>
+                            <th class="px-5 py-3 font-medium">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @php
+                            $rows = [
+                                ['jenis' => 'Surat Keterangan Domisili', 'tanggal' => '12-01-2026', 'status' => 'menunggu', 'deadline' => '-', 'aksi' => 'detail'],
+                                ['jenis' => 'Surat Pengantar', 'tanggal' => '10-01-2026', 'status' => 'disetujui', 'deadline' => '13-01-2026', 'aksi' => 'unduh'],
+                                ['jenis' => 'Surat Keterangan Usaha', 'tanggal' => '08-01-2026', 'status' => 'perlu_perbaikan', 'deadline' => '-', 'aksi' => 'perbaiki'],
+                            ];
+                        @endphp
+                        @foreach ($rows as $r)
+                            <tr>
+                                <td class="px-5 py-4 font-medium text-gray-900">{{ $r['jenis'] }}</td>
+                                <td class="px-5 py-4 text-gray-600">{{ $r['tanggal'] }}</td>
+                                <td class="px-5 py-4"><x-status-badge :status="$r['status']" /></td>
+                                <td class="px-5 py-4 text-gray-600">{{ $r['deadline'] }}</td>
+                                <td class="px-5 py-4">
+                                    @if ($r['aksi'] === 'unduh')
+                                        <a href="#" class="inline-flex rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Unduh</a>
+                                    @elseif ($r['aksi'] === 'perbaiki')
+                                        <a href="#" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Perbaiki</a>
+                                    @else
+                                        <a href="#" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Detail</a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 @endsection

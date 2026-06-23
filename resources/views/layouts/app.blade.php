@@ -8,26 +8,104 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
-    <header class="bg-white shadow-sm">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ url('/') }}" class="flex items-center gap-2 text-lg font-semibold text-emerald-700">
-                <span class="inline-block h-8 w-8 rounded-lg bg-emerald-600"></span>
-                {{ config('app.name') }}
-            </a>
-            <nav class="flex items-center gap-4 text-sm font-medium text-gray-600">
-                @yield('nav')
-            </nav>
-        </div>
-    </header>
+@php
+    $user = auth()->user();
+    $isAdmin = $user?->isAdmin();
+    $initials = collect(explode(' ', trim($user->nama ?? '')))->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('');
+    $nav = $isAdmin ? [
+        ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
+        ['label' => 'Pengajuan Masuk', 'icon' => 'inbox', 'url' => '#', 'active' => false],
+        ['label' => 'Verifikasi & Deadline', 'icon' => 'check', 'url' => '#', 'active' => false],
+        ['label' => 'Arsip Surat', 'icon' => 'archive', 'url' => '#', 'active' => false],
+        ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
+        ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => '#', 'active' => false],
+    ] : [
+        ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
+        ['label' => 'Ajukan Surat', 'icon' => 'doc', 'url' => '#', 'active' => false],
+        ['label' => 'Status Pengajuan', 'icon' => 'clock', 'url' => '#', 'active' => false],
+        ['label' => 'Unduh Surat', 'icon' => 'download', 'url' => '#', 'active' => false],
+        ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
+    ];
+@endphp
 
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        @if (session('status'))
-            <div class="mb-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                {{ session('status') }}
+<div class="flex min-h-screen">
+    {{-- Sidebar gelap (acuan mockup 3.13 / 3.18) --}}
+    <aside class="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-300 md:flex">
+        <div class="flex items-center gap-3 px-5 py-5">
+            <span class="inline-block h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600"></span>
+            <div class="leading-tight">
+                <p class="text-sm font-semibold text-white">SI Arsip &amp; Administrasi</p>
+                <p class="text-xs text-slate-400">Desa Meunasah Cut</p>
             </div>
-        @endif
+        </div>
 
-        @yield('content')
-    </main>
+        <p class="px-5 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            {{ $isAdmin ? 'Admin (Sekretaris Desa)' : 'Masyarakat' }}
+        </p>
+
+        <nav class="flex-1 space-y-1 px-3">
+            @foreach ($nav as $item)
+                <a href="{{ $item['url'] }}"
+                   @if ($item['url'] === '#') title="Segera (menyusul per fase)" @endif
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition
+                          {{ $item['active'] ? 'bg-slate-800 text-white' : 'text-slate-400 hover:bg-slate-800/60 hover:text-white' }}">
+                    <x-nav-icon :name="$item['icon']" class="h-[18px] w-[18px] {{ $item['active'] ? 'text-blue-400' : '' }}" />
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="p-3">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 transition hover:bg-slate-800/60 hover:text-white">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4"/>
+                    </svg>
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    {{-- Kolom konten --}}
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="flex items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
+            <div class="min-w-0">
+                <h1 class="truncate text-lg font-bold text-gray-900">@yield('page-title', 'Dashboard')</h1>
+                <p class="truncate text-sm text-gray-500">@yield('page-subtitle')</p>
+            </div>
+            <div class="flex items-center gap-3">
+                @if ($isAdmin)
+                    <span class="hidden items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 sm:inline-flex">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
+                        Hari ini: {{ now()->format('d-m-Y') }}
+                    </span>
+                @endif
+                <div class="hidden text-right sm:block">
+                    <p class="text-sm font-semibold text-gray-900">{{ $user->nama }}</p>
+                    <p class="text-xs text-gray-500">{{ $isAdmin ? 'Admin' : 'Masyarakat' }}</p>
+                </div>
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+                    {{ strtoupper($initials) ?: 'U' }}
+                </span>
+                <form method="POST" action="{{ route('logout') }}" class="md:hidden">
+                    @csrf
+                    <button type="submit" class="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Keluar</button>
+                </form>
+            </div>
+        </header>
+
+        <main class="px-4 py-6 sm:px-6 lg:px-8">
+            @if (session('status'))
+                <div class="mb-6 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+    </div>
+</div>
 </body>
 </html>
