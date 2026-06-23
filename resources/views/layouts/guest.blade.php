@@ -7,14 +7,14 @@
     <title>@yield('title', config('app.name'))</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-100 text-gray-900 antialiased">
-    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <a href="{{ url('/') }}" class="mb-6 flex items-center gap-2 text-xl font-semibold text-emerald-700">
-            <span class="inline-block h-9 w-9 rounded-lg bg-emerald-600"></span>
-            {{ config('app.name') }}
-        </a>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    {{-- Latar gradient navy gelap (acuan mockup 3.11/3.12) --}}
+    <div class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-950 via-slate-950 to-slate-950"></div>
+        <div class="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute right-0 top-1/3 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl"></div>
 
-        <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-sm sm:p-8">
+        <div class="relative z-10 w-full">
             @yield('content')
         </div>
     </div>

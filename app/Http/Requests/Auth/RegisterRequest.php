@@ -7,6 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * Validasi registrasi akun masyarakat (FR-01, NFR-S4 — validasi sisi server).
+ * Mengikuti mockup 3.11: NIK, Nama, Alamat, Email, No. HP, Password (tanpa username).
  */
 class RegisterRequest extends FormRequest
 {
@@ -22,8 +23,8 @@ class RegisterRequest extends FormRequest
     {
         $this->merge([
             'email' => $this->filled('email') ? mb_strtolower(trim((string) $this->input('email'))) : $this->input('email'),
-            'username' => $this->filled('username') ? trim((string) $this->input('username')) : $this->input('username'),
             'nik' => $this->filled('nik') ? trim((string) $this->input('nik')) : $this->input('nik'),
+            'no_hp' => $this->filled('no_hp') ? preg_replace('/\s+/', '', (string) $this->input('no_hp')) : $this->input('no_hp'),
         ]);
     }
 
@@ -36,8 +37,8 @@ class RegisterRequest extends FormRequest
             'nama' => ['required', 'string', 'max:100'],
             'nik' => ['required', 'string', 'digits:16', 'unique:user,nik'],
             'alamat' => ['nullable', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:user,username'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:user,email'],
+            'no_hp' => ['required', 'string', 'max:20', 'regex:/^(\+62|62|0)8[1-9][0-9]{6,11}$/'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }
@@ -51,8 +52,8 @@ class RegisterRequest extends FormRequest
             'nama' => 'nama',
             'nik' => 'NIK',
             'alamat' => 'alamat',
-            'username' => 'username',
             'email' => 'email',
+            'no_hp' => 'No. HP',
             'password' => 'password',
         ];
     }
@@ -70,7 +71,7 @@ class RegisterRequest extends FormRequest
             'max' => ':attribute maksimal :max karakter.',
             'min' => ':attribute minimal :min karakter.',
             'confirmed' => 'Konfirmasi password tidak cocok.',
-            'alpha_dash' => ':attribute hanya boleh huruf, angka, strip, dan garis bawah.',
+            'no_hp.regex' => 'Format No. HP tidak valid (contoh: 081234567890).',
         ];
     }
 }

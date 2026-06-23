@@ -27,8 +27,9 @@ class RegisteredUserController extends Controller
             'nama' => $data['nama'],
             'nik' => $data['nik'],
             'alamat' => $data['alamat'] ?? null,
-            'username' => $data['username'],
             'email' => $data['email'],
+            'no_hp' => $data['no_hp'],
+            // username tidak diisi warga (null) — identitas via NIK/email (mockup 3.11/3.12)
             'password' => $data['password'], // di-hash otomatis (cast 'hashed', NFR-S1)
             'role' => 'masyarakat',
         ]);

@@ -29,8 +29,9 @@ class User extends Authenticatable
         'nama',
         'nik',
         'alamat',
-        'username',
         'email',
+        'no_hp',
+        'username',
         'password',
         'role',
     ];

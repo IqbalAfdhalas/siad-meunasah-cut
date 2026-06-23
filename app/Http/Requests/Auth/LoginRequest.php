@@ -9,8 +9,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Validasi & autentikasi login (FR-02). Menerima username ATAU email (A3),
- * dengan rate limiting sederhana untuk keamanan.
+ * Validasi & autentikasi login (FR-02). Menerima email ATAU NIK (warga),
+ * dan username untuk admin (A3) — deteksi otomatis. Plus rate limiting.
  */
 class LoginRequest extends FormRequest
 {
@@ -36,27 +36,35 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'login.required' => 'Username atau email wajib diisi.',
+            'login.required' => 'Email atau NIK wajib diisi.',
             'password.required' => 'Password wajib diisi.',
         ];
     }
 
     /**
-     * Autentikasi kredensial: deteksi otomatis field email vs username.
+     * Autentikasi kredensial: deteksi otomatis field.
+     * email → email · semua-digit → nik · selainnya → username (admin).
      */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        $login = (string) $this->input('login');
-        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $login = trim((string) $this->input('login'));
+
+        if (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $field = 'email';
+        } elseif (ctype_digit($login)) {
+            $field = 'nik';
+        } else {
+            $field = 'username';
+        }
 
         if (! Auth::attempt([$field => $login, 'password' => $this->input('password')], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             // Pesan generik — tidak membocorkan field mana yang salah (FR-02).
             throw ValidationException::withMessages([
-                'login' => 'Username/email atau password salah.',
+                'login' => 'Email/NIK atau password salah.',
             ]);
         }
 

@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
                 'nik' => '1101010101010001',
                 'alamat' => 'Kantor Keuchik Desa Meunasah Cut',
                 'email' => 'admin@meunasahcut.test',
+                'no_hp' => '081234567890',
                 'password' => 'admin12345', // di-hash otomatis (cast 'hashed')
                 'role' => 'admin',
             ]

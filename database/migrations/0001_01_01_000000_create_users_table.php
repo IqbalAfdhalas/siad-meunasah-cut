@@ -17,8 +17,9 @@ return new class extends Migration
             $table->string('nama', 100);
             $table->string('nik', 16)->unique();          // 16 digit, unik
             $table->string('alamat', 255)->nullable();
-            $table->string('username', 50)->unique();
             $table->string('email', 100)->unique();        // [ASUMSI A1] untuk registrasi/notifikasi/reset
+            $table->string('no_hp', 20);                   // nomor HP (mockup 3.11) — wajib
+            $table->string('username', 50)->nullable()->unique(); // diisi admin; warga login via NIK/email
             $table->string('password', 255);               // hash bcrypt (NFR-S1)
             $table->enum('role', ['masyarakat', 'admin'])->default('masyarakat');
             $table->rememberToken();                       // dukung "remember me" (konvensi Laravel)
