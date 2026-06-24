@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InformasiDesa extends Model
 {
@@ -15,6 +17,7 @@ class InformasiDesa extends Model
         'isi',
         'gambar',
         'kategori',
+        'status',
         'tanggal_publikasi',
         'pendaftaran_dibuka',
         'id_user',
@@ -31,5 +34,15 @@ class InformasiDesa extends Model
     public function penulis(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
+
+    public function pendaftaran(): HasMany
+    {
+        return $this->hasMany(PendaftaranKegiatan::class, 'id_informasi', 'id_informasi');
+    }
+
+    public function scopeTerbit(Builder $query): Builder
+    {
+        return $query->where('status', 'terbit');
     }
 }

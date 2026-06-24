@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\InformasiController as AdminInformasiController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
+use App\Http\Controllers\Masyarakat\PendaftaranController;
 use App\Http\Controllers\Masyarakat\PengajuanController as MasyarakatPengajuanController;
 use App\Http\Controllers\Masyarakat\SuratController as MasyarakatSuratController;
 use App\Http\Controllers\ProfilController;
@@ -21,6 +24,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Informasi/kegiatan desa — publik (FR-11/12)
+Route::get('/informasi', [InformasiController::class, 'index'])->name('informasi.index');
+Route::get('/informasi/{informasi}', [InformasiController::class, 'show'])->name('informasi.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register'); // FR-01
@@ -63,6 +70,9 @@ Route::middleware(['auth', 'role:masyarakat'])->group(function () {
     // Unduh surat jadi (FR-10)
     Route::get('/unduh', [MasyarakatSuratController::class, 'index'])->name('unduh.index');
     Route::get('/unduh/{arsip}/download', [MasyarakatSuratController::class, 'download'])->name('unduh.download');
+
+    // Pendaftaran kegiatan (FR-13)
+    Route::post('/kegiatan/{informasi}/daftar', [PendaftaranController::class, 'store'])->name('kegiatan.daftar');
 });
 
 /*
@@ -87,6 +97,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('arsip/{arsip}/download', [ArsipController::class, 'download'])->name('arsip.download');
 
     Route::resource('jenis-surat', JenisSuratController::class)->except('show'); // FR-24
+
+    // Informasi/kegiatan desa (FR-27) + pendaftar (FR-13)
+    Route::resource('informasi', AdminInformasiController::class)->except('show');
+    Route::get('informasi/{informasi}/pendaftar', [AdminInformasiController::class, 'pendaftar'])->name('informasi.pendaftar');
 
     Route::resource('pengguna', PenggunaController::class)->except('show');       // FR-28
     Route::put('pengguna/{pengguna}/reset-password', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset');
