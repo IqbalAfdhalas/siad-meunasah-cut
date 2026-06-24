@@ -15,6 +15,7 @@ use App\Http\Controllers\Masyarakat\PendaftaranController;
 use App\Http\Controllers\Masyarakat\PengaduanController as MasyarakatPengaduanController;
 use App\Http\Controllers\Masyarakat\PengajuanController as MasyarakatPengajuanController;
 use App\Http\Controllers\Masyarakat\SuratController as MasyarakatSuratController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +52,11 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']) // FR
 Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');   // FR-05
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+
+    // Notifikasi in-app (FR-16) — kedua peran, owner-scoped
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::put('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+    Route::put('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'baca'])->name('notifikasi.baca');
 });
 
 /*

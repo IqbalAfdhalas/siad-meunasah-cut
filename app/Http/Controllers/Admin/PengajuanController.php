@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ArsipSurat;
+use App\Models\Notifikasi;
 use App\Models\PengajuanSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,6 +66,9 @@ class PengajuanController extends Controller
             ['nomor_surat' => $data['nomor_surat'], 'tanggal_surat' => now()],
         );
 
+        $pengajuan->loadMissing('jenisSurat');
+        Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda disetujui. Surat dapat diunduh.'); // FR-29
+
         return redirect()->route('admin.pengajuan.show', $pengajuan)
             ->with('status', 'Pengajuan disetujui & arsip surat dibuat (deadline '.Carbon::parse($data['deadline'])->format('d-m-Y').').');
     }
@@ -77,6 +81,9 @@ class PengajuanController extends Controller
         );
 
         $pengajuan->update(['status' => 'perlu_perbaikan', 'catatan_admin' => $data['catatan_admin']]);
+
+        $pengajuan->loadMissing('jenisSurat');
+        Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda perlu perbaikan. Lihat catatan admin.'); // FR-29
 
         return redirect()->route('admin.pengajuan.show', $pengajuan)
             ->with('status', 'Status diubah ke "Perlu Perbaikan" & catatan dikirim ke warga.');

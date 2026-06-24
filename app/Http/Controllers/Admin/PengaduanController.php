@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LampiranPengaduan;
+use App\Models\Notifikasi;
 use App\Models\Pengaduan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,8 @@ class PengaduanController extends Controller
         $pengaduan->update(['status' => $data['status']]);
 
         $label = $data['status'] === 'selesai' ? 'Selesai' : 'Diproses';
+
+        Notifikasi::kirim((int) $pengaduan->id_user, "Status pengaduan \"{$pengaduan->judul}\" Anda kini: {$label}."); // FR-29
 
         return redirect()->route('admin.pengaduan.show', $pengaduan)
             ->with('status', "Status pengaduan diubah ke \"{$label}\".");

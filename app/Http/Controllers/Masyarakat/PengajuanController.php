@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Masyarakat;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Masyarakat\PengajuanRequest;
 use App\Models\JenisSurat;
+use App\Models\Notifikasi;
 use App\Models\PengajuanSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,10 @@ class PengajuanController extends Controller
             'file_pendukung' => $request->file('file_pendukung')->store('pengajuan', 'local'),
         ]);
 
+        $jenis = JenisSurat::find($data['id_jenis_surat'])?->nama_surat ?? 'surat';
+        Notifikasi::kirim((int) auth()->id(), "Pengajuan surat \"{$jenis}\" Anda telah diterima dan menunggu verifikasi."); // FR-29
+        Notifikasi::kirimKeAdmin('Pengajuan surat baru dari '.auth()->user()->nama.' menunggu verifikasi.'); // D17
+
         return redirect()->route('pengajuan.index')->with('status', 'Pengajuan berhasil dikirim. Status: Menunggu Verifikasi.');
     }
 
@@ -92,6 +97,11 @@ class PengajuanController extends Controller
         }
 
         $pengajuan->update($update);
+
+        $pengajuan->loadMissing('jenisSurat');
+        $jenis = $pengajuan->jenisSurat?->nama_surat ?? 'surat';
+        Notifikasi::kirim((int) $pengajuan->id_user, "Pengajuan \"{$jenis}\" Anda telah dikirim ulang dan menunggu verifikasi."); // FR-29
+        Notifikasi::kirimKeAdmin("Pengajuan \"{$jenis}\" dari ".auth()->user()->nama.' telah diperbaiki & dikirim ulang.'); // D17
 
         return redirect()->route('pengajuan.index')->with('status', 'Pengajuan diperbarui & dikirim ulang. Status: Menunggu Verifikasi.');
     }

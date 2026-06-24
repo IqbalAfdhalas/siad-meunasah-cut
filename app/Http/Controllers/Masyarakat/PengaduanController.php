@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Masyarakat;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Masyarakat\PengaduanRequest;
 use App\Models\LampiranPengaduan;
+use App\Models\Notifikasi;
 use App\Models\Pengaduan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +63,9 @@ class PengaduanController extends Controller
                     'tipe_file' => $foto->getClientMimeType(),
                 ]);
             }
+
+            Notifikasi::kirim((int) auth()->id(), "Pengaduan \"{$pengaduan->judul}\" Anda telah dikirim."); // FR-29
+            Notifikasi::kirimKeAdmin('Pengaduan baru dari '.auth()->user()->nama.': '.$pengaduan->judul); // D17
         });
 
         return redirect()->route('pengaduan.index')->with('status', 'Pengaduan berhasil dikirim. Status: Dikirim.');

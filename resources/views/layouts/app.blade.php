@@ -20,6 +20,7 @@
         ['label' => 'Jenis Surat', 'icon' => 'doc', 'url' => route('admin.jenis-surat.index'), 'active' => request()->routeIs('admin.jenis-surat.*')],
         ['label' => 'Pengaduan Masuk', 'icon' => 'chat', 'url' => route('admin.pengaduan.index'), 'active' => request()->routeIs('admin.pengaduan.*')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => route('admin.informasi.index'), 'active' => request()->routeIs('admin.informasi.*')],
+        ['label' => 'Notifikasi', 'icon' => 'bell', 'url' => route('notifikasi.index'), 'active' => request()->routeIs('notifikasi.*')],
         ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => route('admin.pengguna.index'), 'active' => request()->routeIs('admin.pengguna.*')],
     ] : [
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
@@ -27,6 +28,7 @@
         ['label' => 'Status Pengajuan', 'icon' => 'clock', 'url' => route('pengajuan.index'), 'active' => request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.edit')],
         ['label' => 'Unduh Surat', 'icon' => 'download', 'url' => route('unduh.index'), 'active' => request()->routeIs('unduh.index')],
         ['label' => 'Pengaduan', 'icon' => 'chat', 'url' => route('pengaduan.index'), 'active' => request()->routeIs('pengaduan.*')],
+        ['label' => 'Notifikasi', 'icon' => 'bell', 'url' => route('notifikasi.index'), 'active' => request()->routeIs('notifikasi.*')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => route('informasi.index'), 'active' => request()->routeIs('informasi.*')],
     ];
 @endphp
@@ -85,6 +87,15 @@
                         Hari ini: {{ now()->format('d-m-Y') }}
                     </span>
                 @endif
+                <a href="{{ route('notifikasi.index') }}" title="Notifikasi"
+                   class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-50 hover:text-gray-700">
+                    <x-nav-icon name="bell" class="h-5 w-5" />
+                    @if (($unreadNotif ?? 0) > 0)
+                        <span class="absolute -right-0.5 -top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-4 text-white">
+                            {{ $unreadNotif > 9 ? '9+' : $unreadNotif }}
+                        </span>
+                    @endif
+                </a>
                 <a href="{{ route('profil.edit') }}" title="Kelola profil" class="flex items-center gap-3 rounded-lg px-1 py-1 transition hover:bg-gray-50">
                     <span class="hidden text-right sm:block">
                         <span class="block text-sm font-semibold text-gray-900">{{ $user->nama }}</span>
