@@ -14,6 +14,8 @@ class PengajuanSurat extends Model
     protected $fillable = [
         'id_user',
         'id_jenis_surat',
+        'keperluan',
+        'keterangan',
         'tanggal_pengajuan',
         'status',
         'deadline',

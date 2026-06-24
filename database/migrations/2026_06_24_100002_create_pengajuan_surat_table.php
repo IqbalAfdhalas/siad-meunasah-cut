@@ -12,6 +12,8 @@ return new class extends Migration
             $table->id('id_pengajuan_surat');
             $table->foreignId('id_user')->constrained('user', 'id_user');
             $table->foreignId('id_jenis_surat')->constrained('jenis_surat', 'id_jenis_surat');
+            $table->string('keperluan', 255);               // tujuan pengajuan (mockup 3.14)
+            $table->text('keterangan')->nullable();          // keterangan tambahan (opsional)
             $table->dateTime('tanggal_pengajuan');
             $table->enum('status', ['menunggu_verifikasi', 'disetujui', 'perlu_perbaikan'])->default('menunggu_verifikasi');
             $table->date('deadline')->nullable();          // diisi admin saat menyetujui

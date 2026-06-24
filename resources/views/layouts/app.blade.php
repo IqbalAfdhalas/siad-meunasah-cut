@@ -14,16 +14,16 @@
     $initials = collect(explode(' ', trim($user->nama ?? '')))->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('');
     $nav = $isAdmin ? [
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
-        ['label' => 'Pengajuan Masuk', 'icon' => 'inbox', 'url' => '#', 'active' => false],
-        ['label' => 'Verifikasi & Deadline', 'icon' => 'check', 'url' => '#', 'active' => false],
+        ['label' => 'Pengajuan Masuk', 'icon' => 'inbox', 'url' => route('admin.pengajuan.index'), 'active' => request()->routeIs('admin.pengajuan.*')],
+        ['label' => 'Verifikasi & Deadline', 'icon' => 'check', 'url' => route('admin.pengajuan.index', ['status' => 'menunggu_verifikasi']), 'active' => false],
         ['label' => 'Arsip Surat', 'icon' => 'archive', 'url' => '#', 'active' => false],
         ['label' => 'Jenis Surat', 'icon' => 'doc', 'url' => route('admin.jenis-surat.index'), 'active' => request()->routeIs('admin.jenis-surat.*')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
         ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => route('admin.pengguna.index'), 'active' => request()->routeIs('admin.pengguna.*')],
     ] : [
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
-        ['label' => 'Ajukan Surat', 'icon' => 'doc', 'url' => '#', 'active' => false],
-        ['label' => 'Status Pengajuan', 'icon' => 'clock', 'url' => '#', 'active' => false],
+        ['label' => 'Ajukan Surat', 'icon' => 'doc', 'url' => route('pengajuan.create'), 'active' => request()->routeIs('pengajuan.create')],
+        ['label' => 'Status Pengajuan', 'icon' => 'clock', 'url' => route('pengajuan.index'), 'active' => request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.edit')],
         ['label' => 'Unduh Surat', 'icon' => 'download', 'url' => '#', 'active' => false],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
     ];
