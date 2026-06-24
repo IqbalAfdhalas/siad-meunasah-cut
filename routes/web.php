@@ -5,12 +5,14 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InformasiController as AdminInformasiController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\PendaftaranController;
+use App\Http\Controllers\Masyarakat\PengaduanController as MasyarakatPengaduanController;
 use App\Http\Controllers\Masyarakat\PengajuanController as MasyarakatPengajuanController;
 use App\Http\Controllers\Masyarakat\SuratController as MasyarakatSuratController;
 use App\Http\Controllers\ProfilController;
@@ -73,6 +75,13 @@ Route::middleware(['auth', 'role:masyarakat'])->group(function () {
 
     // Pendaftaran kegiatan (FR-13)
     Route::post('/kegiatan/{informasi}/daftar', [PendaftaranController::class, 'store'])->name('kegiatan.daftar');
+
+    // Pengaduan (FR-14/15) — `create` sebelum `{pengaduan}`
+    Route::get('/pengaduan', [MasyarakatPengaduanController::class, 'index'])->name('pengaduan.index');
+    Route::get('/pengaduan/create', [MasyarakatPengaduanController::class, 'create'])->name('pengaduan.create');
+    Route::post('/pengaduan', [MasyarakatPengaduanController::class, 'store'])->name('pengaduan.store');
+    Route::get('/pengaduan/{pengaduan}', [MasyarakatPengaduanController::class, 'show'])->name('pengaduan.show');
+    Route::get('/pengaduan/{pengaduan}/lampiran/{lampiran}', [MasyarakatPengaduanController::class, 'lampiran'])->name('pengaduan.lampiran');
 });
 
 /*
@@ -89,6 +98,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('pengajuan/{pengajuan}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
     Route::put('pengajuan/{pengajuan}/perbaikan', [AdminPengajuanController::class, 'perbaikan'])->name('pengajuan.perbaikan');
     Route::get('pengajuan/{pengajuan}/berkas', [AdminPengajuanController::class, 'berkas'])->name('pengajuan.berkas');
+
+    // Pengaduan masuk (FR-25/26)
+    Route::get('pengaduan', [AdminPengaduanController::class, 'index'])->name('pengaduan.index');
+    Route::get('pengaduan/{pengaduan}', [AdminPengaduanController::class, 'show'])->name('pengaduan.show');
+    Route::put('pengaduan/{pengaduan}/status', [AdminPengaduanController::class, 'status'])->name('pengaduan.status');
+    Route::get('pengaduan/{pengaduan}/lampiran/{lampiran}', [AdminPengaduanController::class, 'lampiran'])->name('pengaduan.lampiran');
 
     // Arsip surat + generate/upload/download PDF (FR-23/22)
     Route::resource('arsip', ArsipController::class)->except('show');
