@@ -23,6 +23,9 @@ return new class extends Migration
             $table->dropColumn('status');
         });
 
+        // Hindari error saat menyusutkan ENUM: alihkan baris berkategori 'dokumentasi'
+        // (nilai yang akan dihapus) ke 'berita' lebih dulu agar MODIFY tidak gagal.
+        DB::statement("UPDATE informasi_desa SET kategori = 'berita' WHERE kategori = 'dokumentasi'");
         DB::statement("ALTER TABLE informasi_desa MODIFY COLUMN kategori ENUM('berita','kegiatan','pengumuman') NOT NULL DEFAULT 'berita'");
     }
 };

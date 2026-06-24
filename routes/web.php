@@ -4,9 +4,9 @@ use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InformasiController as AdminInformasiController;
 use App\Http\Controllers\Admin\JenisSuratController;
-use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
+use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -28,9 +28,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    $informasi = InformasiDesa::terbit()->orderByDesc('tanggal_publikasi')->limit(3)->get();
+    $pengumuman = InformasiDesa::terbit()->where('kategori', 'pengumuman')
+        ->orderByDesc('tanggal_publikasi')->limit(4)->get();
+    $kegiatan = InformasiDesa::terbit()->where('kategori', 'kegiatan')
+        ->orderByDesc('tanggal_publikasi')->limit(4)->get();
 
-    return view('welcome', compact('informasi'));
+    return view('welcome', compact('pengumuman', 'kegiatan'));
 })->name('home');
 
 // Informasi/kegiatan desa — publik (FR-11/12)
@@ -60,7 +63,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']) // FR
 | Rute Bersama (auth, kedua peran)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'aktif', 'pwd'])->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');   // FR-05
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
@@ -75,7 +78,7 @@ Route::middleware('auth')->group(function () {
 | Rute Masyarakat (auth + role:masyarakat)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:masyarakat'])->group(function () {
+Route::middleware(['auth', 'aktif', 'pwd', 'role:masyarakat'])->group(function () {
     Route::get('/dashboard', [MasyarakatDashboardController::class, 'index'])->name('dashboard');
 
     // Pengajuan surat (FR-06/07/08/09) — `create` sebelum `{pengajuan}`
@@ -106,7 +109,7 @@ Route::middleware(['auth', 'role:masyarakat'])->group(function () {
 | Rute Admin (auth + role:admin, prefix /admin)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'aktif', 'pwd', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard'); // FR-17
 
     // Verifikasi pengajuan (FR-18/19/20/21)

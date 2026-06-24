@@ -24,8 +24,7 @@ class PengaduanController extends Controller
             ->where('id_user', auth()->id())
             ->when(in_array($request->input('status'), ['dikirim', 'diproses', 'selesai'], true),
                 fn ($q) => $q->where('status', $request->input('status')))
-            ->when($request->filled('cari'), fn ($q) =>
-                $q->where('judul', 'like', '%'.trim((string) $request->input('cari')).'%'))
+            ->when($request->filled('cari'), fn ($q) => $q->where('judul', 'like', '%'.trim((string) $request->input('cari')).'%'))
             ->orderByDesc('id_pengaduan')
             ->paginate(10)
             ->withQueryString();
@@ -60,7 +59,7 @@ class PengaduanController extends Controller
             foreach ($request->file('file_foto', []) as $foto) {
                 $pengaduan->lampiran()->create([
                     'file_foto' => $foto->store('pengaduan', 'local'),
-                    'tipe_file' => $foto->getClientMimeType(),
+                    'tipe_file' => $foto->getMimeType(), // mime terdeteksi dari isi file (bukan klaim klien yang bisa dipalsukan)
                 ]);
             }
 
@@ -88,7 +87,8 @@ class PengaduanController extends Controller
         abort_unless((int) $lampiran->id_pengaduan === (int) $pengaduan->id_pengaduan, 404);
         abort_unless(Storage::disk('local')->exists($lampiran->file_foto), 404);
 
-        return Storage::disk('local')->response($lampiran->file_foto);
+        // nosniff: cegah browser menebak-nebak tipe konten (anti content-sniffing) saat menyajikan foto inline.
+        return Storage::disk('local')->response($lampiran->file_foto, null, ['X-Content-Type-Options' => 'nosniff']);
     }
 
     private function authorizeOwner(Pengaduan $pengaduan): void

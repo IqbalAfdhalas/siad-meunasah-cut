@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
     {
         // Admin default (Sekretaris Desa) — dibuat via seeder, bukan registrasi publik (A2).
         // Idempotent: tidak menimpa bila sudah ada.
+        // Password diambil dari ENV `ADMIN_PASSWORD` (default lokal `admin12345` untuk XAMPP/demo).
+        // WAJIB di-override dengan password kuat sebelum deployment nyata — lihat checklist di README.
         User::firstOrCreate(
             ['username' => 'admin'],
             [
@@ -22,7 +24,7 @@ class DatabaseSeeder extends Seeder
                 'alamat' => 'Kantor Keuchik Desa Meunasah Cut',
                 'email' => 'admin@meunasahcut.test',
                 'no_hp' => '081234567890',
-                'password' => 'admin12345', // di-hash otomatis (cast 'hashed')
+                'password' => env('ADMIN_PASSWORD', 'admin12345'), // di-hash otomatis (cast 'hashed')
                 'role' => 'admin',
             ]
         );

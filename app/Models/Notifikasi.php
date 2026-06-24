@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Notifikasi extends Model
 {
     protected $table = 'notifikasi';
+
     protected $primaryKey = 'id_notifikasi';
 
     protected $fillable = ['id_user', 'pesan', 'tanggal', 'dibaca'];
@@ -40,10 +41,23 @@ class Notifikasi extends Model
 
     /**
      * Kirim notifikasi ke seluruh akun admin (D17 — pengajuan/pengaduan baru).
+     * Satu INSERT massal (bukan N query dalam loop).
      */
     public static function kirimKeAdmin(string $pesan): void
     {
-        User::where('role', 'admin')->pluck('id_user')
-            ->each(fn ($id) => self::kirim((int) $id, $pesan));
+        $now = now();
+        $rows = User::where('role', 'admin')->pluck('id_user')
+            ->map(fn ($id) => [
+                'id_user' => (int) $id,
+                'pesan' => $pesan,
+                'tanggal' => $now,
+                'dibaca' => false,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])->all();
+
+        if ($rows !== []) {
+            self::insert($rows);
+        }
     }
 }

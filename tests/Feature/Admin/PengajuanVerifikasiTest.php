@@ -96,4 +96,14 @@ class PengajuanVerifikasiTest extends TestCase
         $p = PengajuanSurat::factory()->create();
         $this->put(route('admin.pengajuan.perbaikan', $p), [])->assertSessionHasErrors('catatan_admin');
     }
+
+    public function test_perbaikan_blocked_after_disetujui(): void
+    {
+        // M2: pengajuan yang sudah disetujui tak boleh ditarik mundur ke "perlu perbaikan".
+        $this->actingAsAdmin();
+        $p = PengajuanSurat::factory()->disetujui()->create();
+        $this->put(route('admin.pengajuan.perbaikan', $p), ['catatan_admin' => 'tarik mundur'])
+            ->assertSessionHas('error');
+        $this->assertSame('disetujui', $p->fresh()->status);
+    }
 }

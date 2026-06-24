@@ -21,6 +21,8 @@ class ProfilController extends Controller
         $data = $request->validated();
         if (empty($data['password'])) {
             unset($data['password']); // jangan ubah password bila dikosongkan
+        } else {
+            $data['must_change_password'] = false; // password sudah diganti → cabut paksaan ganti
         }
 
         auth()->user()->update($data);

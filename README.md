@@ -57,9 +57,9 @@ php artisan serve                 # http://127.0.0.1:8000
 ## Akun Default (seeder)
 | Peran | Login | Password |
 |---|---|---|
-| Admin (Sekretaris Desa) | username `admin` | `admin12345` |
+| Admin (Sekretaris Desa) | username `admin` | nilai `ADMIN_PASSWORD` di `.env` (default lokal `admin12345`) |
 
-> Ganti password admin setelah demo. Registrasi mandiri warga tersedia di `/register`.
+> Password admin awal diambil dari variabel `ADMIN_PASSWORD` di `.env` (default lokal `admin12345`). **Ganti dengan password kuat sebelum demo publik / deployment.** Registrasi mandiri warga tersedia di `/register`. Saat admin mereset password pengguna, sistem membuat **password sementara acak** dan memaksa pengguna menggantinya saat login berikutnya.
 
 ---
 
@@ -79,6 +79,23 @@ Suite mencakup unit + feature test seluruh modul (auth/role, pengajuan & verifik
 ## Dokumentasi
 - [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) — panduan pemakaian (warga & admin).
 - [docs/UJI-PENGGUNA.md](docs/UJI-PENGGUNA.md) — skenario uji & kuesioner user testing.
+
+---
+
+## Keamanan & Checklist Sebelum Deploy (Produksi)
+
+Konfigurasi default repo ini ditujukan untuk **demo lokal di XAMPP** (aman di `localhost`). Sebelum aplikasi diakses dari jaringan/internet nyata, lakukan **semua** langkah berikut di `.env` server:
+
+- [ ] `APP_ENV=production` dan **`APP_DEBUG=false`** — mematikan halaman stack-trace yang membocorkan kode & variabel lingkungan.
+- [ ] `LOG_LEVEL=warning` (atau `error`).
+- [ ] **`ADMIN_PASSWORD`** diisi password kuat (lalu `php artisan db:seed`), atau ganti password admin via menu profil setelah login.
+- [ ] **Akun DB non-root** dengan **password kuat** (`DB_USERNAME`/`DB_PASSWORD`) — jangan pakai `root` tanpa password.
+- [ ] **`SESSION_SECURE_COOKIE=true`** (wajib di belakang HTTPS) agar cookie sesi tidak terkirim via HTTP polos.
+- [ ] **`MAIL_MAILER`** diarahkan ke SMTP nyata (bukan `log`), supaya tautan reset password tidak tertulis di `storage/logs/laravel.log`.
+- [ ] Pastikan `storage/logs/` tidak dapat diakses publik (di luar `public/`).
+- [ ] Jalankan optimasi: `php artisan config:cache route:cache view:cache` (konfigurasi sudah aman untuk di-cache).
+
+> **Catatan dependensi:** `composer audit` dapat melaporkan advisory pada `laravel/framework 11.x` (CRLF pada rule `email`, Signed-URL). Keduanya **tidak ter-exploit** di aplikasi ini — validasi email memakai egulias `RFCValidation` yang menolak CR/LF, tidak ada penulisan email ke header mail mentah, dan reset password memakai **token database** (bukan signed URL). Perbaikan resmi ada di Laravel 12; pertimbangkan upgrade saat memutakhirkan mayor framework.
 
 ## Lisensi
 Proyek akademik. Hak cipta pada penulis & Desa Meunasah Cut.

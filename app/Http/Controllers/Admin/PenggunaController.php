@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PenggunaRequest;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -66,17 +68,37 @@ class PenggunaController extends Controller
         if ((int) $pengguna->id_user === (int) auth()->id()) {
             return back()->with('error', 'Tidak dapat menghapus akun sendiri.');
         }
-        $pengguna->delete();
+
+        // Jangan hapus admin terakhir (cegah kehilangan akses pengelolaan).
+        if ($pengguna->isAdmin() && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Tidak dapat menghapus admin terakhir.');
+        }
+
+        // Cegah error 500 (pelanggaran FK): pengguna yang masih punya data terkait tak boleh dihapus.
+        if ($pengguna->pengajuan()->exists() || $pengguna->pengaduan()->exists() || $pengguna->notifikasi()->exists()) {
+            return back()->with('error', 'Pengguna tidak dapat dihapus karena masih memiliki data (pengajuan/pengaduan/notifikasi). Nonaktifkan saja.');
+        }
+
+        try {
+            $pengguna->delete();
+        } catch (QueryException $e) {
+            return back()->with('error', 'Pengguna tidak dapat dihapus karena masih terkait data lain. Nonaktifkan saja.');
+        }
 
         return redirect()->route('admin.pengguna.index')->with('status', 'Pengguna berhasil dihapus.');
     }
 
     public function resetPassword(User $pengguna): RedirectResponse
     {
-        $default = 'password123';
-        $pengguna->update(['password' => $default]); // cast 'hashed' meng-hash otomatis
+        // Password acak sekali-pakai (bukan string tetap yang mudah ditebak); pengguna wajib menggantinya saat login.
+        $sementara = Str::password(10, symbols: false);
+        $pengguna->update([
+            'password' => $sementara,            // cast 'hashed' meng-hash otomatis
+            'must_change_password' => true,      // dipaksa ganti di login berikutnya
+            'remember_token' => null,            // batalkan sesi "ingat saya" lama
+        ]);
 
-        return back()->with('status', "Password \"{$pengguna->nama}\" direset ke: {$default} — minta pengguna menggantinya setelah login.");
+        return back()->with('status', "Password sementara untuk \"{$pengguna->nama}\": {$sementara} — pengguna wajib menggantinya saat login berikutnya.");
     }
 
     public function toggleAktif(User $pengguna): RedirectResponse
@@ -84,7 +106,19 @@ class PenggunaController extends Controller
         if ((int) $pengguna->id_user === (int) auth()->id()) {
             return back()->with('error', 'Tidak dapat menonaktifkan akun sendiri.');
         }
-        $pengguna->update(['aktif' => ! $pengguna->aktif]);
+
+        $akanNonaktif = $pengguna->aktif;
+
+        // Jangan nonaktifkan admin terakhir yang masih aktif (cegah lockout pengelolaan).
+        if ($akanNonaktif && $pengguna->isAdmin() && User::where('role', 'admin')->where('aktif', true)->count() <= 1) {
+            return back()->with('error', 'Tidak dapat menonaktifkan admin aktif terakhir.');
+        }
+
+        $pengguna->update([
+            'aktif' => ! $pengguna->aktif,
+            // Saat dinonaktifkan, batalkan "ingat saya" agar tak bisa re-auth via cookie (lihat juga middleware EnsureActive).
+            'remember_token' => $akanNonaktif ? null : $pengguna->remember_token,
+        ]);
 
         return back()->with('status', $pengguna->aktif ? 'Pengguna diaktifkan.' : 'Pengguna dinonaktifkan.');
     }

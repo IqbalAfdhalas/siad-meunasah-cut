@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\JenisSuratRequest;
 use App\Models\JenisSurat;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -22,7 +23,7 @@ class JenisSuratController extends Controller
 
     public function create(): View
     {
-        return view('admin.jenis-surat.form', ['jenisSurat' => new JenisSurat()]);
+        return view('admin.jenis-surat.form', ['jenisSurat' => new JenisSurat]);
     }
 
     public function store(JenisSuratRequest $request): RedirectResponse
@@ -46,7 +47,16 @@ class JenisSuratController extends Controller
 
     public function destroy(JenisSurat $jenis_surat): RedirectResponse
     {
-        $jenis_surat->delete();
+        // Cegah error 500 (pelanggaran FK): jenis surat yang masih dipakai pengajuan tak boleh dihapus.
+        if ($jenis_surat->pengajuan()->exists()) {
+            return back()->with('error', 'Jenis surat tidak dapat dihapus karena masih digunakan oleh pengajuan.');
+        }
+
+        try {
+            $jenis_surat->delete();
+        } catch (QueryException $e) {
+            return back()->with('error', 'Jenis surat tidak dapat dihapus karena masih terkait data lain.');
+        }
 
         return redirect()->route('admin.jenis-surat.index')->with('status', 'Jenis surat berhasil dihapus.');
     }

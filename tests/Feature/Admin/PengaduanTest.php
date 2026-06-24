@@ -66,6 +66,15 @@ class PengaduanTest extends TestCase
         $this->put(route('admin.pengaduan.status', $p), ['status' => 'ngawur'])->assertSessionHasErrors('status');
     }
 
+    public function test_status_cannot_regress(): void
+    {
+        // M2: status monotonik — pengaduan selesai tak boleh mundur ke diproses.
+        $this->actingAsAdmin();
+        $p = Pengaduan::factory()->selesai()->create();
+        $this->put(route('admin.pengaduan.status', $p), ['status' => 'diproses'])->assertSessionHas('error');
+        $this->assertSame('selesai', $p->fresh()->status);
+    }
+
     public function test_admin_lampiran_inline(): void
     {
         $this->actingAsAdmin();

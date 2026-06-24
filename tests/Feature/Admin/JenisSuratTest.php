@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\JenisSurat;
+use App\Models\PengajuanSurat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,6 +47,17 @@ class JenisSuratTest extends TestCase
         $js = JenisSurat::factory()->create();
         $this->delete(route('admin.jenis-surat.destroy', $js))->assertRedirect(route('admin.jenis-surat.index'));
         $this->assertDatabaseMissing('jenis_surat', ['id_jenis_surat' => $js->id_jenis_surat]);
+    }
+
+    public function test_cannot_delete_jenis_surat_in_use(): void
+    {
+        // H1: jenis surat yang dipakai pengajuan tak boleh dihapus → pesan ramah, BUKAN error 500.
+        $this->actingAsAdmin();
+        $js = JenisSurat::factory()->create();
+        PengajuanSurat::factory()->create(['id_jenis_surat' => $js->id_jenis_surat]);
+
+        $this->delete(route('admin.jenis-surat.destroy', $js))->assertSessionHas('error');
+        $this->assertDatabaseHas('jenis_surat', ['id_jenis_surat' => $js->id_jenis_surat]);
     }
 
     public function test_warga_forbidden(): void

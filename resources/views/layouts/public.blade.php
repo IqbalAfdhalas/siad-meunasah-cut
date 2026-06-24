@@ -15,6 +15,7 @@
             </a>
             <nav class="flex items-center gap-2 text-sm font-medium sm:gap-4">
                 <a href="{{ url('/') }}" class="hidden text-gray-600 hover:text-gray-900 sm:inline">Beranda</a>
+                <a href="{{ url('/') }}#layanan" class="hidden text-gray-600 hover:text-gray-900 sm:inline">Layanan</a>
                 <a href="{{ route('informasi.index') }}" class="text-gray-600 hover:text-gray-900">Informasi</a>
                 @auth
                     <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="rounded-lg bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-500">Dashboard</a>

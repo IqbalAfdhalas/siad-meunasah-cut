@@ -55,6 +55,13 @@ class PengaduanController extends Controller
             ],
         );
 
+        // Guard transisi monotonik (FR-26): status tak boleh mundur atau sama (mis. selesai → diproses).
+        $urutan = ['dikirim' => 0, 'diproses' => 1, 'selesai' => 2];
+        if ($urutan[$data['status']] <= $urutan[$pengaduan->status]) {
+            return redirect()->route('admin.pengaduan.show', $pengaduan)
+                ->with('error', 'Status pengaduan tidak dapat dimundurkan atau diulang.');
+        }
+
         $pengaduan->update(['status' => $data['status']]);
 
         $label = $data['status'] === 'selesai' ? 'Selesai' : 'Diproses';
@@ -73,6 +80,7 @@ class PengaduanController extends Controller
         abort_unless((int) $lampiran->id_pengaduan === (int) $pengaduan->id_pengaduan, 404);
         abort_unless(Storage::disk('local')->exists($lampiran->file_foto), 404);
 
-        return Storage::disk('local')->response($lampiran->file_foto);
+        // nosniff: cegah browser menebak-nebak tipe konten (anti content-sniffing) saat menyajikan foto inline.
+        return Storage::disk('local')->response($lampiran->file_foto, null, ['X-Content-Type-Options' => 'nosniff']);
     }
 }

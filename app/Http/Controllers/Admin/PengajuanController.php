@@ -9,7 +9,9 @@ use App\Models\PengajuanSurat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -49,25 +51,36 @@ class PengajuanController extends Controller
 
     public function setujui(Request $request, PengajuanSurat $pengajuan): RedirectResponse
     {
+        // Catatan transisi: menyetujui ulang pengajuan yang sudah disetujui DIIZINKAN (idempoten —
+        // mengoreksi nomor/deadline via updateOrCreate). Yang dicegah adalah penarikan mundur ke
+        // "perlu perbaikan" (lihat method perbaikan()).
         $data = $request->validate([
             'deadline' => ['required', 'date', 'after_or_equal:today'],
-            'nomor_surat' => ['required', 'string', 'max:50'],
+            'nomor_surat' => [
+                'required', 'string', 'max:50',
+                // Unik lintas-arsip, tapi abaikan arsip milik pengajuan ini (re-approve idempoten).
+                Rule::unique('arsip_surat', 'nomor_surat')->ignore($pengajuan->arsip?->id_arsip, 'id_arsip'),
+            ],
         ], [
             'deadline.required' => 'Deadline penyelesaian wajib diisi.',
             'deadline.after_or_equal' => 'Deadline tidak boleh sebelum hari ini.',
             'nomor_surat.required' => 'Nomor surat wajib diisi.',
+            'nomor_surat.unique' => 'Nomor surat sudah digunakan oleh arsip lain.',
         ]);
 
-        $pengajuan->update(['status' => 'disetujui', 'deadline' => $data['deadline']]);
+        // Atomik (LOW-D): update status + arsip otomatis + notifikasi dalam satu transaksi.
+        DB::transaction(function () use ($pengajuan, $data) {
+            $pengajuan->update(['status' => 'disetujui', 'deadline' => $data['deadline']]);
 
-        // Buat/perbarui arsip surat otomatis (FR-20). file_surat (PDF) menyusul di M3.
-        ArsipSurat::updateOrCreate(
-            ['id_pengajuan' => $pengajuan->id_pengajuan_surat],
-            ['nomor_surat' => $data['nomor_surat'], 'tanggal_surat' => now()],
-        );
+            // Buat/perbarui arsip surat otomatis (FR-20). file_surat (PDF) menyusul di M3.
+            ArsipSurat::updateOrCreate(
+                ['id_pengajuan' => $pengajuan->id_pengajuan_surat],
+                ['nomor_surat' => $data['nomor_surat'], 'tanggal_surat' => now()],
+            );
 
-        $pengajuan->loadMissing('jenisSurat');
-        Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda disetujui. Surat dapat diunduh.'); // FR-29
+            $pengajuan->loadMissing('jenisSurat');
+            Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda disetujui. Surat dapat diunduh.'); // FR-29
+        });
 
         return redirect()->route('admin.pengajuan.show', $pengajuan)
             ->with('status', 'Pengajuan disetujui & arsip surat dibuat (deadline '.Carbon::parse($data['deadline'])->format('d-m-Y').').');
@@ -75,15 +88,23 @@ class PengajuanController extends Controller
 
     public function perbaikan(Request $request, PengajuanSurat $pengajuan): RedirectResponse
     {
+        // Guard transisi status: pengajuan yang sudah disetujui tak boleh ditarik ke "perlu perbaikan".
+        if (! in_array($pengajuan->status, ['menunggu_verifikasi', 'perlu_perbaikan'], true)) {
+            return redirect()->route('admin.pengajuan.show', $pengajuan)
+                ->with('error', 'Pengajuan ini sudah disetujui dan tidak dapat diubah ke "perlu perbaikan".');
+        }
+
         $data = $request->validate(
             ['catatan_admin' => ['required', 'string', 'max:1000']],
             ['catatan_admin.required' => 'Catatan perbaikan wajib diisi agar warga tahu yang perlu diperbaiki.'],
         );
 
-        $pengajuan->update(['status' => 'perlu_perbaikan', 'catatan_admin' => $data['catatan_admin']]);
+        DB::transaction(function () use ($pengajuan, $data) {
+            $pengajuan->update(['status' => 'perlu_perbaikan', 'catatan_admin' => $data['catatan_admin']]);
 
-        $pengajuan->loadMissing('jenisSurat');
-        Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda perlu perbaikan. Lihat catatan admin.'); // FR-29
+            $pengajuan->loadMissing('jenisSurat');
+            Notifikasi::kirim((int) $pengajuan->id_user, 'Pengajuan "'.($pengajuan->jenisSurat?->nama_surat ?? 'surat').'" Anda perlu perbaikan. Lihat catatan admin.'); // FR-29
+        });
 
         return redirect()->route('admin.pengajuan.show', $pengajuan)
             ->with('status', 'Status diubah ke "Perlu Perbaikan" & catatan dikirim ke warga.');

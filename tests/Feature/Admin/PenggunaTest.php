@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\PengajuanSurat;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -59,12 +60,50 @@ class PenggunaTest extends TestCase
         $this->assertTrue(Hash::check('lama12345', $target->fresh()->password));
     }
 
-    public function test_reset_password_sets_default(): void
+    public function test_reset_password_generates_temp_and_forces_change(): void
     {
         $this->actingAsAdmin();
-        $target = $this->warga();
+        $target = $this->warga(); // password factory default = 'password'
         $this->put(route('admin.pengguna.reset', $target))->assertSessionHas('status');
-        $this->assertTrue(Hash::check('password123', $target->fresh()->password));
+
+        $fresh = $target->fresh();
+        // Password lama tak berlaku lagi (diganti ke string acak), dan pengguna dipaksa ganti saat login.
+        $this->assertFalse(Hash::check('password', $fresh->password));
+        $this->assertTrue($fresh->must_change_password);
+    }
+
+    public function test_change_password_clears_must_change_flag(): void
+    {
+        $user = $this->actingAsWarga(['must_change_password' => true]);
+        $this->put(route('profil.update'), [
+            'nama' => $user->nama, 'alamat' => $user->alamat, 'email' => $user->email,
+            'no_hp' => $user->no_hp, 'password' => 'barubaru123', 'password_confirmation' => 'barubaru123',
+        ])->assertRedirect(route('profil.edit'));
+        $this->assertFalse($user->fresh()->must_change_password);
+    }
+
+    public function test_must_change_password_blocks_other_pages(): void
+    {
+        $this->actingAsWarga(['must_change_password' => true]);
+        // Diarahkan ke profil sampai password diganti.
+        $this->get(route('dashboard'))->assertRedirect(route('profil.edit'));
+        $this->get(route('profil.edit'))->assertOk();
+    }
+
+    public function test_deactivated_user_blocked_mid_session(): void
+    {
+        $user = $this->actingAsWarga(['aktif' => true]);
+        $user->update(['aktif' => false]); // admin menonaktifkan saat sesi berjalan
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_deactivate_other_admin_when_more_than_one(): void
+    {
+        // Guard "admin terakhir" tidak boleh false-trigger saat masih ada >1 admin aktif.
+        $this->actingAsAdmin();
+        $other = $this->admin(['aktif' => true]);
+        $this->put(route('admin.pengguna.toggle', $other))->assertSessionHas('status');
+        $this->assertFalse($other->fresh()->aktif);
     }
 
     public function test_toggle_aktif_flips(): void
@@ -95,5 +134,16 @@ class PenggunaTest extends TestCase
         $target = $this->warga();
         $this->delete(route('admin.pengguna.destroy', $target))->assertRedirect(route('admin.pengguna.index'));
         $this->assertDatabaseMissing('user', ['id_user' => $target->id_user]);
+    }
+
+    public function test_cannot_delete_user_with_related_data(): void
+    {
+        // H1: pengguna yang masih punya pengajuan tak boleh dihapus → pesan ramah, BUKAN error 500.
+        $this->actingAsAdmin();
+        $target = $this->warga();
+        PengajuanSurat::factory()->create(['id_user' => $target->id_user]);
+
+        $this->delete(route('admin.pengguna.destroy', $target))->assertSessionHas('error');
+        $this->assertDatabaseHas('user', ['id_user' => $target->id_user]);
     }
 }

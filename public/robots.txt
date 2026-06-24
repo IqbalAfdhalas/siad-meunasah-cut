@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+# Halaman publik (beranda & informasi desa) boleh diindeks.
+# Area terautentikasi & aksi sensitif tidak perlu di-crawl.
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profil
+Disallow: /notifikasi
+Disallow: /pengajuan
+Disallow: /pengaduan
+Disallow: /unduh
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
