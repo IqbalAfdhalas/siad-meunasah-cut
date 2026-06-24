@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\JenisSuratController;
 use App\Http\Controllers\Admin\PenggunaController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
 use App\Http\Controllers\Masyarakat\PengajuanController as MasyarakatPengajuanController;
+use App\Http\Controllers\Masyarakat\SuratController as MasyarakatSuratController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +59,10 @@ Route::middleware(['auth', 'role:masyarakat'])->group(function () {
     Route::get('/pengajuan/{pengajuan}/edit', [MasyarakatPengajuanController::class, 'edit'])->name('pengajuan.edit');
     Route::put('/pengajuan/{pengajuan}', [MasyarakatPengajuanController::class, 'update'])->name('pengajuan.update');
     Route::get('/pengajuan/{pengajuan}/berkas', [MasyarakatPengajuanController::class, 'berkas'])->name('pengajuan.berkas');
+
+    // Unduh surat jadi (FR-10)
+    Route::get('/unduh', [MasyarakatSuratController::class, 'index'])->name('unduh.index');
+    Route::get('/unduh/{arsip}/download', [MasyarakatSuratController::class, 'download'])->name('unduh.download');
 });
 
 /*
@@ -73,6 +79,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('pengajuan/{pengajuan}/setujui', [AdminPengajuanController::class, 'setujui'])->name('pengajuan.setujui');
     Route::put('pengajuan/{pengajuan}/perbaikan', [AdminPengajuanController::class, 'perbaikan'])->name('pengajuan.perbaikan');
     Route::get('pengajuan/{pengajuan}/berkas', [AdminPengajuanController::class, 'berkas'])->name('pengajuan.berkas');
+
+    // Arsip surat + generate/upload/download PDF (FR-23/22)
+    Route::resource('arsip', ArsipController::class)->except('show');
+    Route::put('arsip/{arsip}/generate', [ArsipController::class, 'generate'])->name('arsip.generate');
+    Route::post('arsip/{arsip}/upload', [ArsipController::class, 'upload'])->name('arsip.upload');
+    Route::get('arsip/{arsip}/download', [ArsipController::class, 'download'])->name('arsip.download');
 
     Route::resource('jenis-surat', JenisSuratController::class)->except('show'); // FR-24
 

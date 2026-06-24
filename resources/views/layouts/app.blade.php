@@ -16,7 +16,7 @@
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard')],
         ['label' => 'Pengajuan Masuk', 'icon' => 'inbox', 'url' => route('admin.pengajuan.index'), 'active' => request()->routeIs('admin.pengajuan.*')],
         ['label' => 'Verifikasi & Deadline', 'icon' => 'check', 'url' => route('admin.pengajuan.index', ['status' => 'menunggu_verifikasi']), 'active' => false],
-        ['label' => 'Arsip Surat', 'icon' => 'archive', 'url' => '#', 'active' => false],
+        ['label' => 'Arsip Surat', 'icon' => 'archive', 'url' => route('admin.arsip.index'), 'active' => request()->routeIs('admin.arsip.*')],
         ['label' => 'Jenis Surat', 'icon' => 'doc', 'url' => route('admin.jenis-surat.index'), 'active' => request()->routeIs('admin.jenis-surat.*')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
         ['label' => 'Data Pengguna', 'icon' => 'users', 'url' => route('admin.pengguna.index'), 'active' => request()->routeIs('admin.pengguna.*')],
@@ -24,7 +24,7 @@
         ['label' => 'Dashboard', 'icon' => 'grid', 'url' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
         ['label' => 'Ajukan Surat', 'icon' => 'doc', 'url' => route('pengajuan.create'), 'active' => request()->routeIs('pengajuan.create')],
         ['label' => 'Status Pengajuan', 'icon' => 'clock', 'url' => route('pengajuan.index'), 'active' => request()->routeIs('pengajuan.index') || request()->routeIs('pengajuan.edit')],
-        ['label' => 'Unduh Surat', 'icon' => 'download', 'url' => '#', 'active' => false],
+        ['label' => 'Unduh Surat', 'icon' => 'download', 'url' => route('unduh.index'), 'active' => request()->routeIs('unduh.index')],
         ['label' => 'Informasi Desa', 'icon' => 'info', 'url' => '#', 'active' => false],
     ];
 @endphp
