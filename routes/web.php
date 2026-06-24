@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\PenggunaController;
 use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\Masyarakat\DashboardController as MasyarakatDashboardController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Masyarakat\PengajuanController as MasyarakatPengajuanCo
 use App\Http\Controllers\Masyarakat\SuratController as MasyarakatSuratController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfilController;
+use App\Models\InformasiDesa;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,7 +28,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    return view('welcome');
+    $informasi = InformasiDesa::terbit()->orderByDesc('tanggal_publikasi')->limit(3)->get();
+
+    return view('welcome', compact('informasi'));
 })->name('home');
 
 // Informasi/kegiatan desa — publik (FR-11/12)
@@ -38,6 +43,12 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login'); // FR-02
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+
+    // Reset password via email (FR-04)
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']) // FR-03

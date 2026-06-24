@@ -1,27 +1,84 @@
 # SIAD Meunasah Cut
 
-**Sistem Informasi Arsip dan Dokumen Administrasi Desa Meunasah Cut** — aplikasi web untuk pelayanan administrasi desa secara online: pengajuan & arsip surat, informasi/kegiatan desa, dan pengaduan masyarakat.
+**Sistem Informasi Arsip dan Dokumen Administrasi Desa Meunasah Cut** — aplikasi web pelayanan administrasi desa secara online: pengajuan & arsip surat, generate PDF, informasi/kegiatan desa, pengaduan masyarakat, dan notifikasi status.
 
-Dibangun dengan **Laravel 11 (PHP 8.2+)** + **MySQL/MariaDB**, pola MVC, dijalankan via **Apache (XAMPP)**.
+Dibangun dengan **Laravel 11 (PHP 8.2+)** + **MySQL/MariaDB**, pola **MVC**, Tailwind CSS, dijalankan via **XAMPP**.
 
 Proyek Akhir D-III Manajemen Informatika — Universitas Syiah Kuala, Banda Aceh.
 
-## Peran Pengguna
-- **Masyarakat (warga)** — ajukan surat, pantau status, unduh surat, lihat informasi desa, kirim pengaduan.
-- **Admin Desa (Sekretaris Desa)** — verifikasi pengajuan, kelola arsip, pengaduan, informasi desa, dan data pengguna.
+---
 
-## Status
-🚧 Dalam pengembangan (lihat tahapan pembangunan pada dokumen perencanaan proyek).
+## Fitur
 
-## Cara Menjalankan
+### Masyarakat (warga)
+- Registrasi & login (via NIK/email), kelola profil, reset password.
+- **Ajukan surat** + unggah berkas pendukung; **pantau status** (menunggu/disetujui/perlu perbaikan) + deadline; perbaiki & kirim ulang.
+- **Unduh surat** jadi (PDF) yang sudah disetujui.
+- Lihat **informasi & kegiatan desa**; **daftar kegiatan** bila pendaftaran dibuka.
+- **Pengaduan** + foto bukti, pantau tindak lanjut.
+- **Notifikasi** in-app saat status berubah.
+
+### Admin Desa (Sekretaris Desa)
+- **Verifikasi pengajuan**: setujui (tentukan deadline + nomor surat → arsip otomatis) atau minta perbaikan + catatan.
+- **Arsip surat**: CRUD + cari, **generate PDF** dari template atau **unggah** file final.
+- **Kelola pengaduan** (lihat + ubah status), **informasi desa** (CRUD + draf/terbit + gambar + pendaftaran kegiatan), **data pengguna** (CRUD + reset password + aktif/nonaktif).
+- Notifikasi pengajuan/pengaduan baru.
+
+---
+
+## Persyaratan
+- PHP **8.2+**, Composer
+- **XAMPP** (MySQL/MariaDB) — pada mesin pengembangan ini MariaDB berjalan di **port 3307** (umumnya 3306)
+- Node.js + npm (build aset Tailwind/Vite)
+
+## Instalasi (XAMPP)
 ```bash
+# 1. Dependensi PHP
 composer install
-cp .env.example .env            # sesuaikan DB_PORT (XAMPP umumnya 3306, bisa 3307)
+
+# 2. Konfigurasi environment
+cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed       # membuat tabel + akun admin default
-npm install && npm run build     # aset Tailwind/Vite
-php artisan serve
+#   sesuaikan .env: DB_DATABASE=siad_meunasah_cut, DB_PORT=3307 (atau 3306), DB_USERNAME=root, DB_PASSWORD=
+
+# 3. Buat database `siad_meunasah_cut` di phpMyAdmin, lalu migrasi + seed
+php artisan migrate --seed        # membuat tabel + akun admin default + jenis surat awal
+
+# 4. Symlink storage (untuk gambar informasi desa)
+php artisan storage:link
+
+# 5. Build aset frontend
+npm install && npm run build
+
+# 6. Jalankan
+php artisan serve                 # http://127.0.0.1:8000
 ```
 
-**Akun admin default (seeder):** username `admin` · password `admin12345` — _ganti setelah demo._
-Registrasi mandiri tersedia di `/register` untuk akun masyarakat (warga).
+## Akun Default (seeder)
+| Peran | Login | Password |
+|---|---|---|
+| Admin (Sekretaris Desa) | username `admin` | `admin12345` |
+
+> Ganti password admin setelah demo. Registrasi mandiri warga tersedia di `/register`.
+
+---
+
+## Pengujian (Automated Test)
+Test memakai **database terpisah** `siad_meunasah_cut_test` (dikonfigurasi di `phpunit.xml`) agar data dev aman.
+```bash
+# 1. Buat database test (sekali) di phpMyAdmin atau:
+#    CREATE DATABASE siad_meunasah_cut_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+# 2. Jalankan seluruh test
+php artisan test
+```
+Suite mencakup unit + feature test seluruh modul (auth/role, pengajuan & verifikasi, arsip+PDF, informasi+pendaftaran, pengaduan, notifikasi, reset password) — **130 test**.
+
+---
+
+## Dokumentasi
+- [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) — panduan pemakaian (warga & admin).
+- [docs/UJI-PENGGUNA.md](docs/UJI-PENGGUNA.md) — skenario uji & kuesioner user testing.
+
+## Lisensi
+Proyek akademik. Hak cipta pada penulis & Desa Meunasah Cut.

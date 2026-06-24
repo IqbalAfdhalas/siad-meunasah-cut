@@ -61,7 +61,7 @@
 
         <div class="mt-5 flex items-center justify-between text-sm">
             <a href="{{ route('register') }}" class="font-medium text-blue-400 hover:underline">Daftar akun</a>
-            <a href="#" class="text-slate-500 hover:text-slate-300" title="Fitur reset password menyusul (FR-04)">Lupa password?</a>
+            <a href="{{ route('password.request') }}" class="text-slate-400 hover:text-slate-200">Lupa password?</a>
         </div>
     </div>
 @endsection

@@ -27,21 +27,34 @@ class UserFactory extends Factory
             'nama' => fake()->name(),
             'nik' => fake()->unique()->numerify('################'), // 16 digit
             'alamat' => fake()->address(),
-            'username' => fake()->unique()->userName(),
             'email' => fake()->unique()->safeEmail(),
+            'no_hp' => '0812'.fake()->unique()->numerify('########'), // cocok regex No. HP ID
+            'username' => null,                       // warga default tanpa username (login via NIK/email)
             'password' => static::$password ??= Hash::make('password'),
             'role' => 'masyarakat',
+            'aktif' => true,
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * State: akun admin (Sekretaris Desa).
+     * State: akun admin (Sekretaris Desa) — punya username.
      */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'admin',
+            'username' => fake()->unique()->userName(),
+        ]);
+    }
+
+    /**
+     * State: akun nonaktif (tak bisa login).
+     */
+    public function nonaktif(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'aktif' => false,
         ]);
     }
 }

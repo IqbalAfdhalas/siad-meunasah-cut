@@ -34,14 +34,20 @@
 @endphp
 
 <div class="flex min-h-screen">
-    {{-- Sidebar gelap (acuan mockup 3.13 / 3.18) --}}
-    <aside class="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-300 md:flex">
+    {{-- Backdrop drawer (mobile) --}}
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 md:hidden"></div>
+
+    {{-- Sidebar gelap (acuan mockup 3.13 / 3.18) — off-canvas drawer di mobile, statis di desktop --}}
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 -translate-x-full flex-col bg-slate-900 text-slate-300 transition-transform duration-200 md:static md:translate-x-0 md:flex">
         <div class="flex items-center gap-3 px-5 py-5">
             <span class="inline-block h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600"></span>
             <div class="leading-tight">
                 <p class="text-sm font-semibold text-white">SI Arsip &amp; Administrasi</p>
                 <p class="text-xs text-slate-400">Desa Meunasah Cut</p>
             </div>
+            <button id="sidebar-close" type="button" class="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white md:hidden" aria-label="Tutup menu">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>
+            </button>
         </div>
 
         <p class="px-5 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -76,9 +82,14 @@
     {{-- Kolom konten --}}
     <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 py-4 sm:px-6 lg:px-8">
-            <div class="min-w-0">
-                <h1 class="truncate text-lg font-bold text-gray-900">@yield('page-title', 'Dashboard')</h1>
-                <p class="truncate text-sm text-gray-500">@yield('page-subtitle')</p>
+            <div class="flex min-w-0 items-center gap-3">
+                <button id="sidebar-toggle" type="button" class="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 md:hidden" aria-label="Buka menu">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="truncate text-lg font-bold text-gray-900">@yield('page-title', 'Dashboard')</h1>
+                    <p class="truncate text-sm text-gray-500">@yield('page-subtitle')</p>
+                </div>
             </div>
             <div class="flex items-center gap-3">
                 @if ($isAdmin)
@@ -128,5 +139,20 @@
         </main>
     </div>
 </div>
+
+<script>
+    (function () {
+        var btn = document.getElementById('sidebar-toggle');
+        var closeBtn = document.getElementById('sidebar-close');
+        var sb = document.getElementById('sidebar');
+        var bd = document.getElementById('sidebar-backdrop');
+        if (!btn || !sb || !bd) return;
+        var open = function () { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); };
+        var close = function () { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); };
+        btn.addEventListener('click', open);
+        bd.addEventListener('click', close);
+        if (closeBtn) closeBtn.addEventListener('click', close);
+    })();
+</script>
 </body>
 </html>

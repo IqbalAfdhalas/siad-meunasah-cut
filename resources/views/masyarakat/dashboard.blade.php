@@ -5,13 +5,11 @@
 @section('page-subtitle', 'Ringkasan pengajuan surat & arsip administrasi')
 
 @section('content')
-    {{-- CATATAN: data di halaman ini masih DUMMY (contoh tampilan). Diganti query nyata saat modul pengajuan dibuat (Fase 2+). --}}
-
-    {{-- Statistik --}}
+    {{-- Statistik (data nyata) --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <x-stat-card label="Total Pengajuan" value="5" />
-        <x-stat-card label="Menunggu Verifikasi" value="2" />
-        <x-stat-card label="Surat Selesai" value="3" />
+        <x-stat-card label="Total Pengajuan" :value="$stats['total']" />
+        <x-stat-card label="Menunggu Verifikasi" :value="$stats['menunggu']" />
+        <x-stat-card label="Surat Disetujui" :value="$stats['selesai']" />
     </div>
 
     {{-- Layanan Cepat --}}
@@ -20,9 +18,9 @@
         <div class="grid gap-4 md:grid-cols-3">
             @php
                 $layanan = [
-                    ['chip' => 'Ajukan', 'icon' => 'arrow-ur', 'judul' => 'Ajukan Surat', 'desc' => 'Isi formulir, upload berkas, kirim permohonan.', 'aksi' => 'Mulai', 'primary' => true],
-                    ['chip' => 'Status', 'icon' => 'clock', 'judul' => 'Status Pengajuan', 'desc' => 'Lihat progres, deadline, dan catatan perbaikan.', 'aksi' => 'Lihat', 'primary' => false],
-                    ['chip' => 'Unduh', 'icon' => 'download', 'judul' => 'Unduh Surat', 'desc' => 'Unduh surat yang sudah disetujui dalam PDF.', 'aksi' => 'Unduh', 'primary' => false],
+                    ['chip' => 'Ajukan', 'icon' => 'arrow-ur', 'judul' => 'Ajukan Surat', 'desc' => 'Isi formulir, upload berkas, kirim permohonan.', 'aksi' => 'Mulai', 'url' => route('pengajuan.create'), 'primary' => true],
+                    ['chip' => 'Status', 'icon' => 'clock', 'judul' => 'Status Pengajuan', 'desc' => 'Lihat progres, deadline, dan catatan perbaikan.', 'aksi' => 'Lihat', 'url' => route('pengajuan.index'), 'primary' => false],
+                    ['chip' => 'Unduh', 'icon' => 'download', 'judul' => 'Unduh Surat', 'desc' => 'Unduh surat yang sudah disetujui dalam PDF.', 'aksi' => 'Unduh', 'url' => route('unduh.index'), 'primary' => false],
                 ];
             @endphp
             @foreach ($layanan as $l)
@@ -33,7 +31,7 @@
                     </span>
                     <h3 class="mt-3 font-semibold text-gray-900">{{ $l['judul'] }}</h3>
                     <p class="mt-1 flex-1 text-sm text-gray-500">{{ $l['desc'] }}</p>
-                    <a href="#" title="Segera (Fase 2)"
+                    <a href="{{ $l['url'] }}"
                        class="mt-4 inline-flex w-max rounded-lg px-4 py-2 text-sm font-semibold transition
                               {{ $l['primary']
                                   ? 'bg-blue-600 text-white hover:bg-blue-500'
@@ -45,11 +43,12 @@
         </div>
     </section>
 
-    {{-- Pengajuan Terbaru --}}
+    {{-- Pengajuan Terbaru (data nyata) --}}
     <section class="mt-8">
         <div class="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-            <div class="border-b border-gray-100 px-5 py-4">
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                 <h2 class="font-semibold text-gray-900">Pengajuan Terbaru</h2>
+                <a href="{{ route('pengajuan.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">Lihat semua</a>
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
@@ -59,34 +58,29 @@
                             <th class="px-5 py-3 font-medium">Tanggal</th>
                             <th class="px-5 py-3 font-medium">Status</th>
                             <th class="px-5 py-3 font-medium">Deadline</th>
-                            <th class="px-5 py-3 font-medium">Aksi</th>
+                            <th class="px-5 py-3 font-medium text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        @php
-                            $rows = [
-                                ['jenis' => 'Surat Keterangan Domisili', 'tanggal' => '12-01-2026', 'status' => 'menunggu', 'deadline' => '-', 'aksi' => 'detail'],
-                                ['jenis' => 'Surat Pengantar', 'tanggal' => '10-01-2026', 'status' => 'disetujui', 'deadline' => '13-01-2026', 'aksi' => 'unduh'],
-                                ['jenis' => 'Surat Keterangan Usaha', 'tanggal' => '08-01-2026', 'status' => 'perlu_perbaikan', 'deadline' => '-', 'aksi' => 'perbaiki'],
-                            ];
-                        @endphp
-                        @foreach ($rows as $r)
+                        @forelse ($terbaru as $p)
                             <tr>
-                                <td class="px-5 py-4 font-medium text-gray-900">{{ $r['jenis'] }}</td>
-                                <td class="px-5 py-4 text-gray-600">{{ $r['tanggal'] }}</td>
-                                <td class="px-5 py-4"><x-status-badge :status="$r['status']" /></td>
-                                <td class="px-5 py-4 text-gray-600">{{ $r['deadline'] }}</td>
-                                <td class="px-5 py-4">
-                                    @if ($r['aksi'] === 'unduh')
-                                        <a href="#" class="inline-flex rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Unduh</a>
-                                    @elseif ($r['aksi'] === 'perbaiki')
-                                        <a href="#" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Perbaiki</a>
+                                <td class="px-5 py-4 font-medium text-gray-900">{{ $p->jenisSurat->nama_surat ?? '—' }}</td>
+                                <td class="px-5 py-4 text-gray-600">{{ $p->tanggal_pengajuan?->format('d-m-Y') }}</td>
+                                <td class="px-5 py-4"><x-status-badge :status="$p->status" /></td>
+                                <td class="px-5 py-4 text-gray-600">{{ $p->deadline?->format('d-m-Y') ?? '-' }}</td>
+                                <td class="px-5 py-4 text-right">
+                                    @if ($p->status === 'disetujui')
+                                        <a href="{{ route('unduh.index') }}" class="inline-flex rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500">Unduh</a>
+                                    @elseif ($p->status === 'perlu_perbaikan')
+                                        <a href="{{ route('pengajuan.edit', $p) }}" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Perbaiki</a>
                                     @else
-                                        <a href="#" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Detail</a>
+                                        <a href="{{ route('pengajuan.index', ['detail' => $p->id_pengajuan_surat]) }}" class="inline-flex rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Detail</a>
                                     @endif
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="5" class="px-5 py-10 text-center text-sm text-gray-400">Belum ada pengajuan. Klik "Ajukan Surat" untuk memulai.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
